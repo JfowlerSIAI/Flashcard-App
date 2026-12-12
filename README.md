@@ -187,6 +187,12 @@ http://localhost:8000
 
 (Opening `index.html` directly via `file://` will cause the course list to fail to load.)
 
+## Test saved progress
+
+Run `node tests/model-tests.cjs` from the repository root. The tests use example
+decks and in-memory storage to check confidence sorting, session restoration,
+older saved ratings, and module resets.
+
 ## Deploy to GitHub Pages
 
 1. Push this folder's contents to a GitHub repository.
