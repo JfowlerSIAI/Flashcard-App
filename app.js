@@ -21,6 +21,7 @@ const SORT_RANKS = {
 
 const state = {
   courses: [],
+  deckVersion: 0, // invalidates pending loads on every course or module change
   currentCourse: null, // { id, title, modules: [{ id, title, file }] }
   currentModule: null, // { id, title, cards }
   cards: [], // active deck (in module order, or reordered per sortOrder)
@@ -157,6 +158,10 @@ async function selectModule(moduleId) {
   disableStudyButtons();
   showCardMessage("Loading cards…");
 
+  // Module IDs repeat across courses, and the same deck can be requested twice.
+  const version = state.deckVersion;
+  const isCurrent = () => version === state.deckVersion && el.moduleSelect.value === moduleId;
+
   let cards;
   try {
     const res = await fetch(`data/${mod.file}`);
@@ -164,13 +169,13 @@ async function selectModule(moduleId) {
     const data = await res.json();
     cards = Array.isArray(data.cards) ? data.cards : [];
   } catch (err) {
+    if (!isCurrent()) return;
     console.error("Failed to load module:", err);
     showCardMessage("Could not load this module.");
     return;
   }
 
-  // Guard against a stale fetch if the user changed selection mid-load.
-  if (el.moduleSelect.value !== moduleId) return;
+  if (!isCurrent()) return;
 
   state.currentModule = { id: mod.id, title: mod.title, cards };
   state.fullCards = cards.slice();
@@ -194,6 +199,7 @@ async function selectModule(moduleId) {
 }
 
 function resetDeckState() {
+  state.deckVersion++;
   state.cards = [];
   state.fullCards = [];
   state.currentIndex = 0;
