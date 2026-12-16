@@ -191,7 +191,7 @@ http://localhost:8000
 
 Run `node tests/model-tests.cjs` from the repository root. The tests use example
 decks and in-memory storage to check confidence sorting, session restoration,
-older saved ratings, and module resets.
+older saved ratings, module resets, keyboard shortcuts, and empty modules.
 
 ## Deploy to GitHub Pages
 
