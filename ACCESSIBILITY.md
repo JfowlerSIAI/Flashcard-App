@@ -1,20 +1,20 @@
 # Accessibility Conformance Report
 
 **Product:** Course Flashcards (interactive study webtool)
-**Version / location:** `Coding Projects/Flashcard app` (`index.html`, `styles.css`, `app.js`, `data/`, `assets/`)
+**Version / files:** `index.html`, `styles.css`, `app.js`, `data/`, `assets/`
 **Report date:** 2026-08-17 (updated from 2026-07-09 for the confidence-sort feature)
 **Evaluator:** Eric McKee, Paul and Virginia Engler College of Business, West Texas A&M University
 **Standards evaluated:**
-- **WCAG 2.2 Level AA** (primary — per IT directive to audit against 2.2, not only 2.1)
-- **WCAG 2.1 Level AA** (backward-compatibility, incl. **4.1.1 Parsing**, as required by the publishing journal)
+- **WCAG 2.2 Level AA** (primary; the current W3C Recommendation)
+- **WCAG 2.1 Level AA**, including **4.1.1 Parsing** (the standard adopted by the U.S. Department of Justice's 2024 ADA Title II rule)
 
 **Evaluation methods:**
-- Manual source-code review of all HTML/CSS/JS against the offline W3C normative specifications at `Templates/accessibility-wcag/WCAG21.html` and `WCAG22.html`.
+- Manual source-code review of all HTML/CSS/JS against the W3C WCAG 2.1 and 2.2 Recommendations.
 - Keyboard-only walkthrough (tab order, focus visibility, flip/next/prev and the ←/→/Space/1/2/3 shortcuts).
 - Programmatic contrast-ratio calculation (WCAG relative-luminance formula) for every text/background and non-text/background pair, in **both light and dark themes**.
 - Screen-reader semantics review of the rendered accessibility tree (landmarks, roles, names, `aria-live` status and card regions, `aria-pressed` theme toggle).
 
-**Conformance result:** The webtool **conforms to WCAG 2.2 Level AA** and, for the journal's requirement, **conforms to WCAG 2.1 Level AA** (including 4.1.1 Parsing).
+**Conformance result:** The webtool **conforms to WCAG 2.2 Level AA** and **conforms to WCAG 2.1 Level AA** (including 4.1.1 Parsing).
 
 Status values: **Supports** = meets the criterion · **Partially Supports** = meets with minor exceptions · **Does Not Support** = fails · **Not Applicable** = no relevant content.
 
@@ -41,7 +41,7 @@ Status values: **Supports** = meets the criterion · **Partially Supports** = me
 | 3.1.1 | Language of Page | A | Supports | `<html lang="en">`. |
 | 3.2.1 / 3.2.2 | On Focus / On Input | A | Supports | No context changes on focus; changing course/module only updates the deck in place; no auto-submit or new window. |
 | 3.3.1 / 3.3.2 | Error Identification / Labels or Instructions | A | Supports | No free-text entry to validate; both inputs are bounded `<select>` menus with visible labels; a footer note explains the keyboard shortcuts. |
-| 4.1.1 | Parsing | A | Supports | Valid HTML5, unique `id`s, well-formed nesting. Per the W3C 2.1 erratum this SC "should be considered as always satisfied for any content using HTML or XML." Retained here because the publishing journal cites WCAG 2.1. |
+| 4.1.1 | Parsing | A | Supports | Valid HTML5, unique `id`s, well-formed nesting. Per the W3C 2.1 erratum this SC "should be considered as always satisfied for any content using HTML or XML." Retained here because WCAG 2.1 includes it. |
 | 4.1.2 | Name, Role, Value | A | Supports | Native controls expose name/role/value; the theme toggle is a `<button>` with `aria-pressed` reflecting the current mode; disabled study controls expose the `disabled` state. |
 | 4.1.3 | Status Messages | AA | Supports | The status bar (`#status`) is `aria-live="polite"`, announcing position and Easy/Medium/Hard counts; the card face (`#cardText`) is `aria-live="polite"` so flipping announces the revealed side without moving focus. |
 
@@ -60,7 +60,7 @@ Status values: **Supports** = meets the criterion · **Partially Supports** = me
 | 3.3.7 | Redundant Entry | A | Not Applicable | No multi-step process; no information is entered more than once. |
 | 3.3.8 | Accessible Authentication (Minimum) | AA | Not Applicable | No login or authentication of any kind; progress is stored locally in the browser. |
 | 3.3.9 | Accessible Authentication (Enhanced) | AAA | Not Applicable | No authentication. |
-| 4.1.1 | Parsing | — | *Removed in 2.2* | Removed from WCAG 2.2. Still evaluated above for the journal's 2.1 requirement (Supports). |
+| 4.1.1 | Parsing | — | *Removed in 2.2* | Removed from WCAG 2.2. Still evaluated above for WCAG 2.1 (Supports). |
 
 ---
 
