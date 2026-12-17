@@ -147,9 +147,84 @@ async function checkSavedFormats() {
   }
 }
 
+// Send one keydown to the page, with an optional focused element.
+function press(app, key, active) {
+  app.document.activeElement = active;
+  let prevented = false;
+  app.handleKeydown({ key, preventDefault() { prevented = true; } });
+  return prevented;
+}
+
+// The footer hint: ← / → move, Space or Enter flips, 1 = Easy, 2 = Medium, 3 = Hard.
+async function checkKeyboard() {
+  const storage = new Map();
+  const page = await visit(storage);
+  const { app, elements } = page;
+  equal(press(app, 'ArrowRight'), false, 'Keys do nothing before a module opens');
+  await openModule(page, 'alpha', 'one');
+
+  equal(press(app, 'ArrowRight'), true, 'Right arrow is handled');
+  equal(app.currentCardId(), 'b', 'Right arrow moves to the next card');
+  press(app, 'ArrowLeft');
+  press(app, 'ArrowLeft');
+  equal(app.currentCardId(), 'd', 'Left arrow wraps from the first card to the last');
+  equal(press(app, ' '), true, 'Space is handled');
+  equal([elements.cardText.textContent, elements.cardSide.textContent], ['d answer', 'Answer'],
+    'Space shows the answer');
+  press(app, 'Enter');
+  equal([elements.cardText.textContent, elements.cardSide.textContent], ['d', 'Question'],
+    'Enter turns back to the question');
+
+  press(app, '1');
+  press(app, 'ArrowRight');
+  press(app, '2');
+  press(app, 'ArrowRight');
+  press(app, '3');
+  equal(ratings(elements), ['Easy: 1', 'Medium: 1', 'Hard: 1'], '1, 2 and 3 rate Easy, Medium and Hard');
+  equal(JSON.parse(storage.get(progressKey)).confidence, { d: 'easy', a: 'medium', b: 'hard' },
+    'Keyboard ratings are saved by card ID');
+
+  const select = { tagName: 'SELECT' };
+  equal(press(app, 'ArrowRight', select), false, 'Arrows are left to a focused dropdown');
+  press(app, '1', select);
+  equal(app.currentCardId(), 'b', 'A focused dropdown keeps the current card');
+  equal(ratings(elements), ['Easy: 1', 'Medium: 1', 'Hard: 1'], 'Digits typed in a dropdown do not rate');
+
+  const button = { tagName: 'BUTTON' };
+  equal(press(app, ' ', button), false, 'Space is left to a focused button');
+  equal(press(app, 'Enter', button), false, 'Enter is left to a focused button');
+  equal(elements.cardText.textContent, 'b', 'A focused button does not also flip the card');
+  elements.card.tagName = 'BUTTON';
+  equal(press(app, ' ', elements.card), true, 'Space on the focused card is handled');
+  equal(elements.cardText.textContent, 'b answer', 'Space on the focused card flips it once');
+
+  equal(press(app, 'k'), false, 'Other keys are ignored');
+  equal(ratings(elements), ['Easy: 1', 'Medium: 1', 'Hard: 1'], 'Other keys leave ratings alone');
+}
+
+async function checkEmptyModule() {
+  const storage = new Map();
+  const page = await visit(storage, []);
+  await openModule(page, 'alpha', 'one');
+  const { app, elements } = page;
+  const message = 'No cards available for this module.';
+  equal(elements.cardText.textContent, message, 'An empty module says it has no cards');
+  equal(elements.statusPosition.textContent, 'Card 0 of 0', 'An empty module shows no position');
+  equal([elements.hardBtn.disabled, elements.flipBtn.disabled, elements.resetBtn.disabled],
+    [true, true, true], 'An empty module keeps study buttons disabled');
+  app.setConfidence('hard');
+  app.nextCard();
+  app.flipCard();
+  equal(press(app, '3'), false, 'Shortcuts do nothing in an empty module');
+  equal(elements.cardText.textContent, message, 'Card actions leave the empty message in place');
+  equal(storage.has(progressKey), false, 'An empty module saves no progress');
+}
+
 (async () => {
   await checkProgress();
   await checkSavedFormats();
+  await checkKeyboard();
+  await checkEmptyModule();
   console.log(checks + ' model checks passed');
 })().catch(error => {
   console.error(error);
