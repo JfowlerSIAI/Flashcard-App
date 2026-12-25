@@ -207,6 +207,7 @@ function resetDeckState() {
   state.confidence = new Map();
   state.sortOrder = "off";
   el.sortOrder.value = "off";
+  updateStatus();
 }
 
 /* ----------------------------- Rendering ---------------------------------- */
@@ -233,7 +234,9 @@ function updateStatus() {
   const position = total ? state.currentIndex + 1 : 0;
   el.statusPosition.textContent = `Card ${position} of ${total}`;
   let easy = 0, medium = 0, hard = 0;
-  state.confidence.forEach((level) => {
+  // Count this deck's cards; a saved rating can outlive its card.
+  state.fullCards.forEach((card) => {
+    const level = state.confidence.get(card.id);
     if (level === "easy") easy++;
     else if (level === "medium") medium++;
     else if (level === "hard") hard++;
@@ -281,6 +284,8 @@ function setConfidence(level) {
   state.confidence.set(id, level);
   if (state.sortOrder !== "off") {
     state.cards = applySortOrder(state.fullCards, state.sortOrder);
+    // If another card took this one's place, start it on its question.
+    if (currentCardId() !== id) state.isFlipped = false;
   }
   renderCard();
   saveProgress();
@@ -495,6 +500,8 @@ function bindEvents() {
 }
 
 function handleKeydown(e) {
+  // Leave browser shortcuts such as Ctrl+1 and Alt+← to the browser.
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
   // Don't hijack typing in the dropdowns.
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === "SELECT") return;
@@ -511,9 +518,8 @@ function handleKeydown(e) {
       break;
     case " ":
     case "Enter":
-      // Let a focused button handle its own activation.
-      if (document.activeElement && document.activeElement.tagName === "BUTTON"
-          && document.activeElement !== el.card) {
+      // Let a focused button or link handle its own activation.
+      if ((tag === "BUTTON" || tag === "A") && document.activeElement !== el.card) {
         return;
       }
       e.preventDefault();

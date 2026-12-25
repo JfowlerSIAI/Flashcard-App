@@ -191,7 +191,13 @@ http://localhost:8000
 
 Run `node tests/model-tests.cjs` from the repository root. The tests use example
 decks and in-memory storage to check confidence sorting, session restoration,
-older saved ratings, module resets, keyboard shortcuts, and empty modules.
+older saved ratings, module resets, keyboard shortcuts, and empty modules. They
+also start the page from `index.html` to check every button and menu, the theme,
+failed loads, browsers that refuse storage, and what is counted and stored.
+
+Run them after editing `data/` too. They open every module and name any card with
+missing text, a repeated `id`, or markup the page would show as typed, and any
+module file that `courses.json` leaves out or misspells.
 
 ## Deploy to GitHub Pages
 
